@@ -172,6 +172,31 @@ html{-webkit-text-size-adjust:100%}img{max-width:100%}.g1{overflow-wrap:anywhere
 }
 @media (max-width:380px){.kc span{font-size:.78rem}.hc h1{font-size:2.05rem}.logo{font-size:.88rem}}
 .att2 small{font-size:.8rem;font-weight:600;color:var(--mut)}.att2 .g{color:var(--t)}.att2 .r{color:var(--bad)}.big.sm{font-size:1.05rem;font-weight:600;color:var(--mut)}
+
+/* ===== Liquid glass + قوائم + تنقل متحرك ===== */
+:root{--gl1:rgba(255,255,255,.62);--gl2:rgba(255,255,255,.2);--glb:rgba(255,255,255,.7);--gls:rgba(60,30,140,.28)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gl1:rgba(255,255,255,.16);--gl2:rgba(255,255,255,.05);--glb:rgba(255,255,255,.24);--gls:rgba(0,0,0,.5)}}
+[hidden]{display:none!important}
+.gl,.seg,.hd button,.big:not(.pr),.addbtn,.pickbtn,.pkp{background:linear-gradient(135deg,var(--gl1),var(--gl2));backdrop-filter:blur(18px) saturate(1.8);-webkit-backdrop-filter:blur(18px) saturate(1.8);border:1px solid var(--glb);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.12),0 10px 26px -12px var(--gls);color:var(--ink)}
+.pr{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -8px 14px rgba(255,255,255,.08),0 10px 22px -10px rgba(108,61,245,.75)}
+button:not(:disabled):hover{filter:brightness(1.06)}
+.seg{position:relative;border-radius:20px}
+.seg button{position:relative;z-index:1;background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;transition:color .3s}
+.seg button.on{background:transparent;box-shadow:none;color:#fff}
+.ind{position:absolute;top:5px;bottom:5px;left:0;width:0;z-index:0;border-radius:15px;background:linear-gradient(135deg,rgba(108,61,245,.94),rgba(214,51,108,.9));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -6px 12px rgba(255,255,255,.12),0 10px 20px -8px rgba(108,61,245,.85);transition:left .5s cubic-bezier(.3,1.35,.4,1),width .5s cubic-bezier(.3,1.35,.4,1)}
+.pk{position:relative;z-index:6;margin:14px 0}
+.pickbtn{display:flex;align-items:center;gap:10px;padding:11px 18px;border-radius:18px;font-weight:700}
+.pickbtn svg{width:18px;height:18px}.pickbtn .chev{margin-inline-start:auto;transition:transform .3s}
+.pickbtn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.pkp{position:absolute;top:calc(100% + 8px);inset-inline-start:0;min-width:min(380px,100%);display:flex;gap:12px;padding:12px;border-radius:22px;animation:pop .3s cubic-bezier(.2,.9,.3,1.2)}
+.pkc{flex:1;display:flex;flex-direction:column;gap:6px}.pkc small{padding:0 8px;color:var(--mut);font-weight:700}
+.pkc button{text-align:start;padding:9px 14px;border:1px solid transparent;border-radius:13px;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.pkc button.sel{color:#fff;background:linear-gradient(135deg,rgba(108,61,245,.92),rgba(214,51,108,.88));box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.addbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:18px;font-weight:700;color:var(--p)}
+.fp{margin-top:14px}.fp:not([hidden]){animation:pop .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ind{transition:none!important}}
+@media (max-width:640px){.pickbtn{width:100%}.pkp{inset-inline-end:0}}
 </style>
 </head>
 <body>
@@ -196,7 +221,7 @@ const gl=s=>lang==="ar"?`الصف ${AO[s.grade-1]} ${t("st_"+s.stage)}`:`${t("st
 const gradeOpts=(st,sel)=>Array.from({length:GN[st]},(_,i)=>`<option value="${i+1}"${i+1===sel?" selected":""}>${lang==="ar"?AO[i]:"Grade "+(i+1)}</option>`).join("");
 const stageOpts=sel=>ST.map(s=>`<option value="${s}"${s===sel?" selected":""}>${t("st_"+s)}</option>`).join("");
 const av=s=>s.photo?`<img class="av" src="${s.photo}" alt="">`:`<span class="av">${esc(s.name[0])}</span>`;
-function R(){const h=document.documentElement;h.lang=lang;h.dir=dir();
+function R(){requestAnimationFrame(placeInd);const h=document.documentElement;h.lang=lang;h.dir=dir();
  $("app").innerHTML=`<header class="hd"><a href="#" class="logo" onclick="goHome();return false" title="${t("home")}">${t("brand")}</a><div><button onclick="setLang()">${lang==="ar"?"EN":"عربي"}</button> ${me?`<button onclick="logout()">${t("out")}</button>`:(home?`<button class="pr" onclick="go('login')">${t("login")}</button>`:`<button onclick="home=true;R()">${t("home")}</button>`)}</div></header>`+(!me?landing():me.t?teacher():student())}
 function goForm(){const e=$("lp")||$("rn");if(e){e.scrollIntoView({behavior:"smooth",block:"center"});e.focus()}}
 function setLang(){lang=lang==="ar"?"en":"ar";try{localStorage.setItem(K+"l",lang)}catch(e){}R()}
@@ -242,17 +267,17 @@ function student(){const s=db.students.find(x=>x.id===me.id);if(!s){me=null;retu
  <div class="box"><b>${t("exams")}</b>${ex.map(e=>{const g=e.grades[s.id],a=(e.att||{})[s.id];return `<div class="it"><span class="g1">${esc(e.name)}${g===undefined||a==="a"?"":`<div class="bar"><i style="width:${Math.min(100,Math.round(g/e.max*100))}%"></i></div>`}</span><b>${a==="a"?t("aS"):g===undefined?t("notrec"):g+" / "+e.max}</b></div>`}).join("")||`<p class="mut">${t("noex")}</p>`}</div>
  <div class="box"><b>${t("att")}</b><div>${dn.map(x=>`<span class="chip ${x.att[s.id]==="a"?"c2":"c1"}">${esc(x.date)} · ${x.att[s.id]==="a"?t("abs"):t("pres")}</span>`).join("")||`<p class="mut">${t("nos")}</p>`}</div></div>
  <div class="box" hidden><b>${t("vids")}</b><div class="vg">${vs.map(card).join("")||`<p class="mut">${t("novid")}</p>`}</div></div></div></div></main>`}
-const filt=()=>`<div class="tabs">${ST.map(x=>`<button class="${stage===x?"on":""}" onclick="stage='${x}';grade=1;sid=eid=null;R()">${t("st_"+x)}</button>`).join("")}</div><div class="tabs">${Array.from({length:GN[stage]},(_,i)=>`<button class="${grade===i+1?"on":""}" onclick="grade=${i+1};sid=eid=null;R()">${grL(i+1)}</button>`).join("")}</div>`;
+const filt=()=>`<div class="pk"><button class="pickbtn gl" onclick="togPk()" aria-haspopup="true" aria-expanded="${pk}">${IC(P.users)}<span>${t("st_"+stage)} · ${grL(grade)}</span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="pkp gl" id="pkp"${pk?"":" hidden"}><div class="pkc"><small>${t("stage")}</small>${ST.map(x=>`<button class="${stage===x?"sel":""}" onclick="setSt('${x}')">${t("st_"+x)}</button>`).join("")}</div><div class="pkc"><small>${t("grade")}</small>${Array.from({length:GN[stage]},(_,i)=>`<button class="${grade===i+1?"sel":""}" onclick="setGr(${i+1})">${grL(i+1)}</button>`).join("")}</div></div></div>`;
 function teacher(){const now=new Date(),pend=db.students.filter(s=>s.status==="pending").length+RS().filter(r=>r.st==="open").length;
  const tb=[["req","bell",t("req")+(pend?` (${pend})`:"")],["stu","users",t("stu")],["ses","cal",t("ses")],["exm","doc",t("exm")]];
  const kp=[["users",t("stu"),db.students.filter(s=>s.status==="ok").length],["bell",t("req"),pend],["cal",t("next"),db.sessions.filter(x=>dt(x)>now).length]];
  return `<main><div class="gh"><h2>${t("hi")} ${t("brand")}</h2><span class="mut">${now.toLocaleDateString(lang==="ar"?"ar-EG":"en-GB",{weekday:"long",day:"numeric",month:"long"})}</span></div>
  <div class="kp">${kp.map(k=>`<div class="kc"><i class="ic">${IC(P[k[0]])}</i><div><b>${k[2]}</b><span>${k[1]}</span></div></div>`).join("")}</div>
- <div class="tabs seg">${tb.map(x=>`<button class="${tab===x[0]?"on":""}" onclick="tab='${x[0]}';R()">${IC(P[x[1]])}<span>${x[2]}</span></button>`).join("")}</div>${tab!=="req"?filt():""}${tab==="req"?tReq()+tRes():tab==="stu"?tStu():tab==="ses"?tSes():tab==="exm"?tExm():tVid()}</main>`}
+ <div class="tabs seg"><span class="ind" id="ind"></span>${tb.map(x=>`<button class="${tab===x[0]?"on":""}" onclick="tab='${x[0]}';fo='';R()">${IC(P[x[1]])}<span>${x[2]}</span></button>`).join("")}</div>${tab!=="req"?filt():""}${tab==="req"?tReq()+tRes():tab==="stu"?tStu():tab==="ses"?tSes():tab==="exm"?tExm():tVid()}</main>`}
 function tReq(){const l=db.students.filter(s=>s.status==="pending");return `<div class="box">${l.map(s=>`<div class="it">${av(s)}<div class="g1"><b>${esc(s.name)}</b><div class="mut">${gl(s)} · ${esc(s.phone)} · ${t("par")}: ${esc(s.parent)}</div></div><button class="ok" onclick="dec('${s.id}','ok')">${t("ok")}</button><button class="no" onclick="dec('${s.id}','no')">${t("no")}</button></div>`).join("")||`<p class="mut">${t("noreq")}</p>`}</div>`}
 function dec(id,v){db.students.find(s=>s.id===id).status=v;save();R()}
 const WA=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25D366"/><path d="M12 4.5a7.5 7.5 0 0 0-6.4 11.4L4.5 19.5l3.7-1a7.5 7.5 0 1 0 3.8-14z" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M9.3 8.6c.2-.4.5-.4.7-.2l.8 1.3c.1.2 0 .4-.2.6l-.4.4c.5 1 1.3 1.8 2.3 2.3l.4-.4c.2-.2.4-.2.6-.1l1.3.8c.2.2.2.5 0 .7-.5.7-1.2 1-2 .8-2.5-.7-4.2-2.4-4.9-4.9-.1-.7.1-1.4.4-1.9z" fill="#fff"/></svg>`;
-function tStu(){const l=stuOf(stage,grade);return `<div class="box"><b>${t("addS")}</b><div class="row"><input id="an" placeholder="${t("nameHint")}"><input id="ap" placeholder="${t("phone")}" inputmode="tel"><input id="aq" placeholder="${t("par")}" inputmode="tel"></div><div class="row">${sg("a")}<input id="aw" placeholder="${t("pass")}" value="123456"><button class="pr" onclick="addStu()">${t("addS")}</button></div><div class="err" id="er"></div></div>
+function tStu(){const l=stuOf(stage,grade);return `<div class="box"><button class="addbtn gl" onclick="togForm('stu')">+ ${t("addS")}</button><div class="fp" id="fp-stu"${fo==="stu"?"":" hidden"}><div class="row"><input id="an" placeholder="${t("nameHint")}"><input id="ap" placeholder="${t("phone")}" inputmode="tel"><input id="aq" placeholder="${t("par")}" inputmode="tel"></div><div class="row">${sg("a")}<input id="aw" placeholder="${t("pass")}" value="123456"><button class="pr" onclick="addStu()">${t("addS")}</button></div><div class="err" id="er"></div></div></div>
  <div class="box"><b>${t("tp")} (${l.length})</b>${l.map(s=>`<div class="it">${av(s)}<div class="g1"><b>${esc(s.name)}</b><div class="mut">${gl(s)} · ${esc(s.phone)} · ${t("par")}: ${esc(s.parent)}</div></div><a class="wa" href="${wa(s.parent)}" target="_blank" rel="noopener">${WA}<span>${t("waP")}</span></a><button class="no" onclick="delStu('${s.id}')">${t("del")}</button></div>`).join("")||`<p class="mut">${t("none")}</p>`}</div>`}
 function addStu(){const n=$("an").value.trim(),p=$("ap").value.trim(),q=$("aq").value.trim();
  if(n.split(/\s+/).filter(x=>x.length>1).length<2)return $("er").textContent=t("nameBad");
@@ -261,8 +286,8 @@ function addStu(){const n=$("an").value.trim(),p=$("ap").value.trim(),q=$("aq").
  pickSG("a");db.students.push({id:uid(),name:n,phone:p,parent:q,stage,grade,pass:$("aw").value||"1234",photo:"",status:"ok"});save();toast(t("saved"));R()}
 const sesList=()=>db.sessions.filter(x=>x.stage===stage&&x.grade===grade).sort((a,b)=>dt(b)-dt(a));
 const curSes=l=>l.find(x=>x.id===sid)||l.filter(x=>dt(x)<=new Date())[0]||l[l.length-1];
-function tSes(){return `<div class="box"><b>${t("setN")}</b><div class="row">${sg("s")}</div><div class="row"><div><label>${t("date")}</label><input id="sd" type="date" value="${today()}"></div><div><label>${t("time")}</label><input id="sh" type="time" value="16:00"></div></div><div class="row"><input id="sf" type="number" min="0" placeholder="${t("fee")}"><input id="sn" placeholder="${t("note")}"></div>
- <label><input type="checkbox" id="sx" style="width:auto;margin:0 6px" onchange="$('xb').hidden=!this.checked">${t("addEx")}</label><div class="row" id="xb" hidden><input id="xn" placeholder="${t("examN")}"><input id="xm" type="number" min="1" placeholder="${t("max")}"><input id="xo" placeholder="${t("xnote")}"></div><button class="pr" onclick="addSes()">${t("saveS")}</button></div><div class="box" id="att">${attHTML()}</div>`}
+function tSes(){return `<div class="box"><button class="addbtn gl" onclick="togForm('ses')">+ ${t("setN")}</button><div class="fp" id="fp-ses"${fo==="ses"?"":" hidden"}><div class="row">${sg("s")}</div><div class="row"><div><label>${t("date")}</label><input id="sd" type="date" value="${today()}"></div><div><label>${t("time")}</label><input id="sh" type="time" value="16:00"></div></div><div class="row"><input id="sf" type="number" min="0" placeholder="${t("fee")}"><input id="sn" placeholder="${t("note")}"></div>
+ <label><input type="checkbox" id="sx" style="width:auto;margin:0 6px" onchange="$('xb').hidden=!this.checked">${t("addEx")}</label><div class="row" id="xb" hidden><input id="xn" placeholder="${t("examN")}"><input id="xm" type="number" min="1" placeholder="${t("max")}"><input id="xo" placeholder="${t("xnote")}"></div><button class="pr" onclick="addSes()">${t("saveS")}</button></div></div><div class="box" id="att">${attHTML()}</div>`}
 function addSes(){const d=$("sd").value,h=$("sh").value;if(!d||!h)return toast(t("bad2"));
  const x={id:uid(),stage:$("ss").value,grade:+$("sg").value,date:d,time:h,fee:+$("sf").value||0,note:$("sn").value.trim(),att:{}};
  if($("sx").checked){const n=$("xn").value.trim(),m=+$("xm").value;if(!n||!(m>0))return toast(t("bad3"));const e={id:uid(),stage:x.stage,grade:x.grade,name:n,max:m,note:$("xo").value.trim(),date:d,grades:{},att:{},sesId:x.id};db.exams.push(e);x.examId=e.id}
@@ -275,7 +300,7 @@ function attHTML(){const l=sesList(),c=curSes(l);if(!c)return `<p class="mut">${
  ${sts.map(s=>{const v=c.att[s.id];return `<div class="it">${av(s)}<span class="g1">${esc(s.name)} <small class="st"><i class="dot d-${v||"n"}"></i>${v==="a"?t("aS"):v==="p"?t("pS"):t("un")}</small></span><button class="${v==="p"?"ok":"o-ok"}" ${open?"":"disabled"} onclick="mark('${c.id}','${s.id}','p')">${t("pS")}</button><button class="${v==="a"?"no":"o-no"}" ${open?"":"disabled"} onclick="mark('${c.id}','${s.id}','a')">${t("aS")}</button></div>`}).join("")||`<p class="mut">${t("none")}</p>`}`}
 function mark(c,s,v){const x=db.sessions.find(y=>y.id===c);if(dt(x)>new Date())return toast(t("locked"));x.att[s]=v;save();$("att").innerHTML=attHTML()}
 function delSes(c){if(confirm("?")){const x=db.sessions.find(y=>y.id===c);if(x&&x.examId)db.exams=db.exams.filter(e=>e.id!==x.examId);db.sessions=db.sessions.filter(y=>y.id!==c);sid=null;save();R()}}
-function tExm(){return `<div class="box"><b>${t("newE")}</b><div class="row">${sg("e")}<input id="ed" type="date" value="${today()}" title="${t("exdate")}"></div><div class="row"><input id="en" placeholder="${t("examN")}"><input id="em" type="number" min="1" placeholder="${t("max")}"><input id="eo" placeholder="${t("xnote")}"><button class="pr" onclick="addEx()">${t("newE")}</button></div></div><div class="box" id="exl">${exHTML()}</div>`}
+function tExm(){return `<div class="box"><button class="addbtn gl" onclick="togForm('exm')">+ ${t("newE")}</button><div class="fp" id="fp-exm"${fo==="exm"?"":" hidden"}><div class="row">${sg("e")}<input id="ed" type="date" value="${today()}" title="${t("exdate")}"></div><div class="row"><input id="en" placeholder="${t("examN")}"><input id="em" type="number" min="1" placeholder="${t("max")}"><input id="eo" placeholder="${t("xnote")}"><button class="pr" onclick="addEx()">${t("newE")}</button></div></div></div><div class="box" id="exl">${exHTML()}</div>`}
 function addEx(){const n=$("en").value.trim(),m=+$("em").value;if(!n||!(m>0))return toast(t("bad3"));pickSG("e");const x={id:uid(),stage,grade,name:n,max:m,note:$("eo").value.trim(),date:$("ed").value||today(),grades:{},att:{}};db.exams.push(x);eid=x.id;save();toast(t("saved"));R()}
 function exHTML(){const l=db.exams.filter(e=>e.stage===stage&&e.grade===grade).sort((a,b)=>a.date<b.date?1:-1),c=l.find(x=>x.id===eid)||l[0];if(!c)return `<p class="mut">${t("noex")}</p>`;
  return `<div class="tabs">${l.map(x=>`<button class="${x.id===c.id?"on":""}" onclick="eid='${x.id}';$('exl').innerHTML=exHTML()">${esc(x.name)} · ${esc(x.date)}</button>`).join("")}</div><div class="it"><span class="g1 mut">${esc(c.note)}</span><button class="no" onclick="delEx('${c.id}')">${t("del")}</button></div>
@@ -390,19 +415,19 @@ async function addStu(){const n=$("an").value.trim().replace(/\s+/g," "),p=$("ap
  pickSG("a");const{data,error}=await sb2.auth.signUp({email:fake(p),password:pw,options:{data:{name:n,phone:p,parent_phone:q,stage,grade}}});
  if(error||!data.user)return er.textContent=dup(error&&error.message)?t("dup"):t("serr");
  const{error:e2}=await sb.from("profiles").update({status:"ok",must_change:true}).eq("id",data.user.id);if(e2)return er.textContent=t("serr");
- await refresh();toast(t("saved"));R()}
+ await refresh();fo="";toast(t("saved"));R()}
 async function addSes(){const d=$("sd").value,h=$("sh").value;if(!d||!h)return toast(t("bad2"));const st=$("ss").value,gr=+$("sg").value;let examId=null;
  if($("sx").checked){const n=$("xn").value.trim(),m=+$("xm").value;if(!n||!(m>0))return toast(t("bad3"));
   const{data,error}=await sb.from("exams").insert({stage:st,grade:gr,name:n,max:m,note:$("xo").value.trim(),exam_date:d}).select().single();if(error)return toast(t("serr"));examId=data.id}
  const{data:x,error:e2}=await sb.from("sessions").insert({stage:st,grade:gr,starts_at:new Date(d+"T"+h).toISOString(),fee:+$("sf").value||0,note:$("sn").value.trim(),exam_id:examId}).select().single();
- if(e2)return toast(t("serr"));stage=st;grade=gr;sid=x.id;await refresh();toast(t("saved"));R()}
+ if(e2)return toast(t("serr"));stage=st;grade=gr;sid=x.id;await refresh();fo="";toast(t("saved"));R()}
 async function delSes(c){if(!confirm("?"))return;const x=db.sessions.find(y=>y.id===c);
  const{error}=await sb.from("sessions").delete().eq("id",c);if(error)return toast(t("serr"));if(x&&x.examId)await sb.from("exams").delete().eq("id",x.examId);sid=null;await refresh();R()}
 async function mark(c,s,v){const x=db.sessions.find(y=>y.id===c);if(dt(x)>new Date())return toast(t("locked"));x.att[s]=v;$("att").innerHTML=attHTML();
  const{error}=await sb.from("attendance").upsert({session_id:c,student_id:s,status:v});if(error){toast(t("serr"));await refresh();R()}}
 async function addEx(){const n=$("en").value.trim(),m=+$("em").value;if(!n||!(m>0))return toast(t("bad3"));pickSG("e");
  const{data,error}=await sb.from("exams").insert({stage,grade,name:n,max:m,note:$("eo").value.trim(),exam_date:$("ed").value||today()}).select().single();
- if(error)return toast(t("serr"));eid=data.id;await refresh();toast(t("saved"));R()}
+ if(error)return toast(t("serr"));eid=data.id;await refresh();fo="";toast(t("saved"));R()}
 async function delEx(c){if(!confirm("?"))return;const{error}=await sb.from("exams").delete().eq("id",c);if(error)return toast(t("serr"));eid=null;await refresh();R()}
 async function exMark(e,s,v){const x=db.exams.find(y=>y.id===e);x.att=x.att||{};x.att[s]=v;if(v==="a")delete x.grades[s];$("exl").innerHTML=exHTML();
  const{error}=await sb.from("exam_results").upsert({exam_id:e,student_id:s,status:v,grade:v==="a"?null:(x.grades[s]??null)});if(error){toast(t("serr"));await refresh();R()}}
@@ -412,6 +437,16 @@ async function mkTmp(id){const{data,error}=await sb.functions.invoke("quick-serv
  const r=RS().find(x=>x.id===id);r.temp=data.temp;r.st="sent";R()}
 async function finRs(id){const{error}=await sb.from("reset_requests").delete().eq("id",id);if(error)return toast(t("serr"));db.resets=RS().filter(x=>x.id!==id);R()}
 setInterval(async()=>{if(sb&&me&&me.t&&tab==="req"&&!document.hidden){try{await loadAll();R()}catch(e){}}},45000);
+let pk=false,fo="",_ix=null,_iw=0;
+function togPk(){pk=!pk;const p=$("pkp"),b=document.querySelector(".pickbtn");if(p)p.hidden=!pk;if(b)b.setAttribute("aria-expanded",String(pk))}
+function setSt(x){stage=x;grade=1;sid=eid=null;pk=true;R()}
+function setGr(g){grade=g;sid=eid=null;pk=false;R()}
+function togForm(k){fo=fo===k?"":k;const e=$("fp-"+k);if(e)e.hidden=fo!==k}
+function placeInd(){const i=$("ind");if(!i||!i.parentNode)return;const b=i.parentNode.querySelector("button.on");if(!b){i.style.opacity=0;return}
+ const x=b.offsetLeft,w=b.offsetWidth;i.style.opacity=1;i.style.transition="none";
+ if(_ix!==null){i.style.left=_ix+"px";i.style.width=_iw+"px";void i.offsetWidth}
+ i.style.transition="";i.style.left=x+"px";i.style.width=w+"px";_ix=x;_iw=w}
+document.addEventListener("click",e=>{if(pk&&!(e.target.closest&&e.target.closest(".pk"))){pk=false;const p=$("pkp"),b=document.querySelector(".pickbtn");if(p)p.hidden=true;if(b)b.setAttribute("aria-expanded","false")}});
 load();R();init();
 setInterval(()=>{if(me&&me.t&&tab==="ses"&&$("att"))$("att").innerHTML=attHTML()},30000);
 </script>
